@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Profile Finder</title>
+<style>
+  body { font-family: sans-serif; text-align: center; }
+  img { width: 150px; border-radius: 50%; margin-top: 20px; }
+</style>
+</head>
+<body>
+  <h2>GitHub Profile Finder</h2>
+  <input type="text" id="username" placeholder="Enter GitHub username">
+  <button id="search">Search</button>
+  <div id="profile"></div>
+
+  <script>
+    const btn = document.getElementById("search");
+    const profile = document.getElementById("profile");
+
+    btn.addEventListener("click", async () => {
+      const user = document.getElementById("username").value.trim();
+      if (!user) return alert("Enter username first!");
+
+      const res = await fetch(`https://api.github.com/users/${user}`);
+      const data = await res.json();
+
+      if (data.message === "Not Found") {
+        profile.innerHTML = `<p>User not found!</p>`;
+      } else {
+        profile.innerHTML = `
+          <img src="${data.avatar_url}" alt="Profile Picture">
+          <h3>${data.name || data.login}</h3>
+          <p>Followers: ${data.followers}</p>
+          <p>Public Repos: ${data.public_repos}</p>
+          <a href="${data.html_url}" target="_blank">Visit Profile</a>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>
