@@ -1,43 +1,126 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GitHub Profile Finder</title>
-<style>
-  body { font-family: sans-serif; text-align: center; }
-  img { width: 150px; border-radius: 50%; margin-top: 20px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dictionary App</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .container {
+      width: 400px;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fafafa;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .word-title {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .part {
+      color: gray;
+    }
+
+    .meaning {
+      margin-top: 10px;
+    }
+  </style>
 </head>
 <body>
-  <h2>GitHub Profile Finder</h2>
-  <input type="text" id="username" placeholder="Enter GitHub username">
-  <button id="search">Search</button>
-  <div id="profile"></div>
+
+  <div class="container">
+    <h1>📘 Dictionary App</h1>
+
+    <input type="text" id="searchWord" placeholder="Enter a word..." />
+    <button onclick="searchWord()">Search</button>
+
+    <div id="result" class="result"></div>
+  </div>
 
   <script>
-    const btn = document.getElementById("search");
-    const profile = document.getElementById("profile");
+    function searchWord() {
+      let word = document.getElementById("searchWord").value.trim();
+      let result = document.getElementById("result");
 
-    btn.addEventListener("click", async () => {
-      const user = document.getElementById("username").value.trim();
-      if (!user) return alert("Enter username first!");
-
-      const res = await fetch(`https://api.github.com/users/${user}`);
-      const data = await res.json();
-
-      if (data.message === "Not Found") {
-        profile.innerHTML = `<p>User not found!</p>`;
-      } else {
-        profile.innerHTML = `
-          <img src="${data.avatar_url}" alt="Profile Picture">
-          <h3>${data.name || data.login}</h3>
-          <p>Followers: ${data.followers}</p>
-          <p>Public Repos: ${data.public_repos}</p>
-          <a href="${data.html_url}" target="_blank">Visit Profile</a>
-        `;
+      if (word === "") {
+        result.style.display = "block";
+        result.innerHTML = "<p>Please enter a word.</p>";
+        return;
       }
-    });
+
+      fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.title === "No Definitions Found") {
+            result.style.display = "block";
+            result.innerHTML = "<p>No meaning found. Try another word!</p>";
+            return;
+          }
+
+          let meaning = data[0].meanings[0];
+          let definition = meaning.definitions[0].definition;
+          let example = meaning.definitions[0].example || "No example available";
+          let partOfSpeech = meaning.partOfSpeech;
+          let audio = data[0].phonetics[0]?.audio || "";
+
+          result.style.display = "block";
+          result.innerHTML = `
+            <div class="word-title">${word}</div>
+            <div class="part">${partOfSpeech}</div>
+            <div class="meaning"><b>Meaning:</b> ${definition}</div>
+            <div class="example"><b>Example:</b> ${example}</div>
+            ${audio ? `<audio controls><source src="${audio}" /></audio>` : ""}
+          `;
+        })
+        .catch(() => {
+          result.style.display = "block";
+          result.innerHTML = "<p>Error fetching data.</p>";
+        });
+    }
   </script>
 </body>
 </html>
